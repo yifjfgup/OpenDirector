@@ -1615,6 +1615,9 @@ class CreationCanvas:
             return [history.usage(snapshot, a.id) for a in assets[query.offset:query.offset+query.limit]]
         if query.type == 'result.feedback':
             return self.result_feedback(snapshot, query)
+        if query.type == 'timeline.reviewLocalEdit':
+            from opendirector.application.timeline.local_edit_review import review_local_edit
+            return review_local_edit(self.projects, snapshot, query)
         def find(state):
             for (kind, object_id), value in object_index(state).items():
                 if (object_id == query.objectId

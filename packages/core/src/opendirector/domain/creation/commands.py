@@ -9,7 +9,7 @@ from pydantic import ConfigDict, Field, TypeAdapter, create_model, field_seriali
 from pydantic_core import PydanticCustomError
 
 from .assets import AssetRef, MediaMetadata
-from .base import CanvasColor, Contract, Digest, GenerationKind, MediaKind, NonNegative, ObjectVersion, Point, Positive, Revision, digest, unique
+from .base import CanvasColor, Contract, Digest, GenerationKind, Identifier, MediaKind, NonNegative, ObjectVersion, Point, Positive, Revision, digest, unique
 from .segment_run import SegmentRunPlan
 from .canvas import GroupAssembly, CanvasItem
 from .contract_messages import contract_error, contract_text, kebab
@@ -817,6 +817,31 @@ class ObjectQuery(QueryBase):
     revision: Revision | None = Field(default=None, description='Historical object revision, or current when omitted.')
 
 
+class LocalEditTarget(Contract):
+    clipId: Identifier = Field(description='One authorized visual clip occurrence in the original timeline.')
+    candidate: AssetRef | None = Field(default=None, description=(
+        'Exact registered replacement for this occurrence, on the same source clock. '
+        'Omit when no result is confirmed. Never infer authorization from the output timeline.'))
+
+
+class TimelineEditReviewQuery(QueryBase):
+    type: Literal['timeline.reviewLocalEdit'] = Field(description=(
+        'Read-only comparison of saved visual clip replacements with an explicit scope. '
+        'Checks references only, not pixels or audio content. Does not accept or apply edits.'))
+    editorId: UUID = Field(description='Timeline document ID, not its canvas item ID.')
+    baseRevision: Revision = Field(description='Saved document revision immediately before editing.')
+    expectedRevision: Revision = Field(description='Exact saved document revision to check.')
+    targets: tuple[LocalEditTarget, ...] = Field(min_length=1, max_length=100, description=(
+        'Explicitly requested occurrences. Every other occurrence is protected.'))
+
+    @model_validator(mode='after')
+    def check_scope(self):
+        unique([target.clipId for target in self.targets], 'local edit clip IDs')
+        if self.baseRevision > self.expectedRevision:
+            raise ValueError('baseRevision > expectedRevision')
+        return self
+
+
 class VersionsQuery(QueryBase):
     type: Literal['generationSpec.versions', 'canvas.versions'] = Field(description='Read object versions.')
     objectId: UUID = Field(description='Target configuration or canvas item ID.')
@@ -919,7 +944,7 @@ class ResultFeedbackResult(Contract):
     results: tuple[ResultFeedbackEntry, ...] = Field(default=(), description='Per-result feedback details including job, result and asset identities.')
 
 
-Query = Annotated[ProjectQuery | ObjectQuery | VersionsQuery | AssetSearchQuery | AssetUsageQuery |
+Query = Annotated[ProjectQuery | ObjectQuery | TimelineEditReviewQuery | VersionsQuery | AssetSearchQuery | AssetUsageQuery |
                   CanvasStatusQuery | JobStatusQuery | AssetPreviewQuery | ReceiptQuery | PipelinePlanQuery |
                   PipelineExecutionQuery | PipelineExecutionsQuery | GenerationPrecheckQuery | ResultFeedbackQuery, Field(discriminator='type')]
 

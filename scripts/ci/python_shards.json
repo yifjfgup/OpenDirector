@@ -144,6 +144,7 @@
       "tests/python/providers/test_video_capability_acceptance.py",
       "tests/python/providers/test_windows_moss_engine.py",
       "tests/python/providers/test_windows_moss_generation.py",
+      "tests/python/timeline/test_local_edit_review.py",
       "tests/test_assistant_queued_context.py"
     ]
   }

@@ -6329,7 +6329,8 @@
                 "pipeline.plan": "#/$defs/PipelinePlanQuery",
                 "project.get": "#/$defs/ProjectQuery",
                 "receipt.get": "#/$defs/ReceiptQuery",
-                "result.feedback": "#/$defs/ResultFeedbackQuery"
+                "result.feedback": "#/$defs/ResultFeedbackQuery",
+                "timeline.reviewLocalEdit": "#/$defs/TimelineEditReviewQuery"
               },
               "propertyName": "type"
             },
@@ -6339,6 +6340,9 @@
               },
               {
                 "$ref": "#/$defs/ObjectQuery"
+              },
+              {
+                "$ref": "#/$defs/TimelineEditReviewQuery"
               },
               {
                 "$ref": "#/$defs/VersionsQuery"
@@ -11249,6 +11253,36 @@
           "data"
         ],
         "title": "LayerDocument",
+        "type": "object"
+      },
+      "LocalEditTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "clipId": {
+            "description": "One authorized visual clip occurrence in the original timeline.",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Clipid",
+            "type": "string"
+          },
+          "candidate": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AssetRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Exact registered replacement for this occurrence, on the same source clock. Omit when no result is confirmed. Never infer authorization from the output timeline."
+          }
+        },
+        "required": [
+          "clipId"
+        ],
+        "title": "LocalEditTarget",
         "type": "object"
       },
       "MaskStroke": {
@@ -20806,6 +20840,68 @@
         "title": "TimelineDocument",
         "type": "object"
       },
+      "TimelineEditReviewQuery": {
+        "additionalProperties": false,
+        "properties": {
+          "queryId": {
+            "description": "Caller-supplied query ID.",
+            "format": "uuid",
+            "title": "Queryid",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "Owning project ID.",
+            "format": "uuid",
+            "title": "Projectid",
+            "type": "string"
+          },
+          "type": {
+            "const": "timeline.reviewLocalEdit",
+            "description": "Read-only comparison of saved visual clip replacements with an explicit scope. Checks references only, not pixels or audio content. Does not accept or apply edits.",
+            "title": "Type",
+            "type": "string"
+          },
+          "editorId": {
+            "description": "Timeline document ID, not its canvas item ID.",
+            "format": "uuid",
+            "title": "Editorid",
+            "type": "string"
+          },
+          "baseRevision": {
+            "description": "Saved document revision immediately before editing.",
+            "minimum": 1,
+            "title": "Baserevision",
+            "type": "integer"
+          },
+          "expectedRevision": {
+            "description": "Exact saved document revision to check.",
+            "minimum": 1,
+            "title": "Expectedrevision",
+            "type": "integer"
+          },
+          "targets": {
+            "description": "Explicitly requested occurrences. Every other occurrence is protected.",
+            "items": {
+              "$ref": "#/$defs/LocalEditTarget"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Targets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "queryId",
+          "projectId",
+          "type",
+          "editorId",
+          "baseRevision",
+          "expectedRevision",
+          "targets"
+        ],
+        "title": "TimelineEditReviewQuery",
+        "type": "object"
+      },
       "TimelineFontResource": {
         "additionalProperties": false,
         "properties": {
@@ -24941,7 +25037,8 @@
             "pipeline.plan": "#/$defs/PipelinePlanQuery",
             "project.get": "#/$defs/ProjectQuery",
             "receipt.get": "#/$defs/ReceiptQuery",
-            "result.feedback": "#/$defs/ResultFeedbackQuery"
+            "result.feedback": "#/$defs/ResultFeedbackQuery",
+            "timeline.reviewLocalEdit": "#/$defs/TimelineEditReviewQuery"
           },
           "propertyName": "type"
         },
@@ -24951,6 +25048,9 @@
           },
           {
             "$ref": "#/$defs/ObjectQuery"
+          },
+          {
+            "$ref": "#/$defs/TimelineEditReviewQuery"
           },
           {
             "$ref": "#/$defs/VersionsQuery"
@@ -31616,7 +31716,8 @@
                 "pipeline.plan": "#/$defs/PipelinePlanQuery",
                 "project.get": "#/$defs/ProjectQuery",
                 "receipt.get": "#/$defs/ReceiptQuery",
-                "result.feedback": "#/$defs/ResultFeedbackQuery"
+                "result.feedback": "#/$defs/ResultFeedbackQuery",
+                "timeline.reviewLocalEdit": "#/$defs/TimelineEditReviewQuery"
               },
               "propertyName": "type"
             },
@@ -31626,6 +31727,9 @@
               },
               {
                 "$ref": "#/$defs/ObjectQuery"
+              },
+              {
+                "$ref": "#/$defs/TimelineEditReviewQuery"
               },
               {
                 "$ref": "#/$defs/VersionsQuery"
@@ -36730,6 +36834,37 @@
           "data"
         ],
         "title": "LayerDocument",
+        "type": "object"
+      },
+      "LocalEditTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "clipId": {
+            "description": "One authorized visual clip occurrence in the original timeline.",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Clipid",
+            "type": "string"
+          },
+          "candidate": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AssetRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Exact registered replacement for this occurrence, on the same source clock. Omit when no result is confirmed. Never infer authorization from the output timeline."
+          }
+        },
+        "required": [
+          "clipId",
+          "candidate"
+        ],
+        "title": "LocalEditTarget",
         "type": "object"
       },
       "MaskStroke": {
@@ -46601,6 +46736,68 @@
         "title": "TimelineDocument",
         "type": "object"
       },
+      "TimelineEditReviewQuery": {
+        "additionalProperties": false,
+        "properties": {
+          "queryId": {
+            "description": "Caller-supplied query ID.",
+            "format": "uuid",
+            "title": "Queryid",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "Owning project ID.",
+            "format": "uuid",
+            "title": "Projectid",
+            "type": "string"
+          },
+          "type": {
+            "const": "timeline.reviewLocalEdit",
+            "description": "Read-only comparison of saved visual clip replacements with an explicit scope. Checks references only, not pixels or audio content. Does not accept or apply edits.",
+            "title": "Type",
+            "type": "string"
+          },
+          "editorId": {
+            "description": "Timeline document ID, not its canvas item ID.",
+            "format": "uuid",
+            "title": "Editorid",
+            "type": "string"
+          },
+          "baseRevision": {
+            "description": "Saved document revision immediately before editing.",
+            "minimum": 1,
+            "title": "Baserevision",
+            "type": "integer"
+          },
+          "expectedRevision": {
+            "description": "Exact saved document revision to check.",
+            "minimum": 1,
+            "title": "Expectedrevision",
+            "type": "integer"
+          },
+          "targets": {
+            "description": "Explicitly requested occurrences. Every other occurrence is protected.",
+            "items": {
+              "$ref": "#/$defs/LocalEditTarget"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Targets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "queryId",
+          "projectId",
+          "type",
+          "editorId",
+          "baseRevision",
+          "expectedRevision",
+          "targets"
+        ],
+        "title": "TimelineEditReviewQuery",
+        "type": "object"
+      },
       "TimelineFontResource": {
         "additionalProperties": false,
         "properties": {
@@ -50885,7 +51082,8 @@
             "pipeline.plan": "#/$defs/PipelinePlanQuery",
             "project.get": "#/$defs/ProjectQuery",
             "receipt.get": "#/$defs/ReceiptQuery",
-            "result.feedback": "#/$defs/ResultFeedbackQuery"
+            "result.feedback": "#/$defs/ResultFeedbackQuery",
+            "timeline.reviewLocalEdit": "#/$defs/TimelineEditReviewQuery"
           },
           "propertyName": "type"
         },
@@ -50895,6 +51093,9 @@
           },
           {
             "$ref": "#/$defs/ObjectQuery"
+          },
+          {
+            "$ref": "#/$defs/TimelineEditReviewQuery"
           },
           {
             "$ref": "#/$defs/VersionsQuery"
