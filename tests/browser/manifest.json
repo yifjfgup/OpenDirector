@@ -1084,6 +1084,13 @@
         "gate"
       ],
       "note": "Deterministic revision advance between helper read and command write verifies one rejected history.undo retries with fresh revision while preserving viewport, selection and focus."
+    },
+    {
+      "file": "timeline/local_edit_m2_export.mjs",
+      "lanes": [
+        "manual"
+      ],
+      "note": "M2 local-edit real browser MP4 export, canvas publication, service restart reload, and concurrent volume-edit conflict harness. Requires M2_WORKSPACE_DIR and M2_EXPORT_OUT."
     }
   ]
 }
